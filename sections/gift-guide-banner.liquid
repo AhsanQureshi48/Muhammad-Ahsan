@@ -1,0 +1,594 @@
+{%- liquid
+  render 'gift-guide-variables'
+  
+  assign mobile_text = section.settings.mobile_text | default: section.settings.text
+  assign mobile_strip_text = section.settings.mobile_strip_text | default: section.settings.strip_text
+-%}
+
+{% capture bar_actions %}
+  {%- if section.settings.tagline != blank -%}
+    <p class="gift-banner__tagline">{{ section.settings.tagline | escape }}</p>
+  {%- endif -%}
+  {%- if section.settings.bar_button_label != blank -%}
+    <a href="{{ section.settings.bar_button_link | default: routes.all_products_collection_url }}" class="gift-banner__button gift-banner__button--accent">
+      {{ section.settings.bar_button_label | escape }}
+      {% render 'gift-guide-arrow' %}
+    </a>
+  {%- endif -%}
+{% endcapture %}
+
+<div class="gift-banner">
+  <div class="gift-banner__bar">
+    {% if bar_actions != blank %}
+      <details class="gift-banner__menu">
+        <summary class="gift-banner__menu-toggle" aria-label="{{ 'accessibility.menu' | t }}">
+          <span class="gift-banner__menu-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="gift-banner__menu-panel">
+          {{ bar_actions }}
+        </div>
+      </details>
+    {% endif %}
+
+    {% if section.settings.logo_image %}
+      <div class="gift-banner__logo">
+        <img src="{{ section.settings.logo_image | img_url: 'master' }}" class="gift-banner__logo-image" alt="{{ 'gift_guide.banner.logo_image' | t }}">
+      </div>
+    {% endif %}
+
+    <div class="gift-banner__nav">{{ bar_actions }}</div>
+  </div>
+
+  <div class="gift-banner__hero">
+    {% liquid
+      # Desktop Image
+      if section.settings.image
+        assign desktop_src = section.settings.image | image_url: width: 3840
+        assign desktop_width = section.settings.image.width
+        assign desktop_height = section.settings.image.height
+      else
+        assign desktop_src = 'gift-guide-hero.png' | asset_url
+        assign desktop_width = 3840
+        assign desktop_height = 2080
+      endif
+
+      # Mobile Image
+      assign mobile_src = ''
+      if section.settings.mobile_image
+        assign mobile_src = section.settings.mobile_image | image_url: width: 1000
+        assign mobile_width = section.settings.mobile_image.width
+        assign mobile_height = section.settings.mobile_image.height
+      else
+        assign mobile_src = 'gift-guide-hero-mobile.png' | asset_url
+        assign mobile_width = 1000
+        assign mobile_height = 779
+      endif
+    %}
+
+    <picture class="gift-banner__media">
+       {% if mobile_src != blank %}
+        <source 
+          srcset="{{ mobile_src }}" 
+          media="(max-width: 749px)" 
+          width="{{ mobile_width }}" 
+          height="{{ mobile_height }}"
+        >
+      {% endif %}
+      <img 
+        src="{{ desktop_src }}" 
+        class="gift-banner__image"
+        alt="{{ section.settings.heading | escape }}" 
+        width="{{ desktop_width }}" 
+        height="{{ desktop_height }}"
+        loading="eager"
+        fetchpriority="high"
+      >
+    </picture>
+
+    <div class="gift-banner__content">
+      {% if section.settings.heading != blank %}
+        <h1 class="gift-banner__heading">{{ section.settings.heading }}</h1>
+      {% endif %}
+
+      {% if section.settings.text != blank %}
+        <p class="gift-banner__text gift-banner__text--desktop">{{ section.settings.text }}</p>
+      {% endif %}
+
+       {% if section.settings.mobile_text != blank %}
+        <p class="gift-banner__text gift-banner__text--mobile">{{ mobile_text }}</p>
+      {% endif %}
+
+      {% if section.settings.button_label != blank %}
+        <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" 
+          class="gift-banner__button gift-banner__button--primary"
+        >
+          {{ section.settings.button_label | escape }}
+          {% render 'gift-guide-arrow' %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if section.settings.strip_text != blank or mobile_strip_text != blank %}
+    <p class="gift-banner__strip">
+      {% if section.settings.strip_text != blank %}
+       <span class="gift-banner__strip-text gift-baner__strip-text-desktop">{{ section.settings.strip_text }}</span>
+      {% endif %}
+      {% if mobile_strip_text != blank %}
+       <span class="gift-banner__strip-text gift-baner__strip-text-mobile">{{ mobile_strip_text }}</span>
+      {% endif %}
+    </p>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .gift-banner {
+    font-family: var(--gift-font-family-body);
+    font-weight: var(--gift-weight-regular);
+    color: var(--gift-color-text);
+    background-color: var(--gift-color-background);
+  }
+
+  .gift-banner__bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    min-height: 64px;
+    padding-inline: 51px;
+    background: var(--gift-color-surface);
+  }
+
+  .gift-banner__logo {
+    grid-column: 1;
+  }
+
+  img.gift-banner__logo-image {
+    max-width: 151px;
+  }
+
+  .gift-banner__nav {
+    display: contents;
+  }
+
+  .gift-banner__tagline {
+    grid-column: 2;
+    margin: 0;
+    font-size: var(--gift-text-base);
+    line-height: 13.42px;
+    color: var(--gift-color-text);
+  }
+
+  .gift-banner__menu {
+    display: none;
+  }
+
+  .gift-banner__button {
+    position: relative;
+    z-index: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    overflow: hidden;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color var(--gift-transition);
+    font-size: var(--gift-text-base);
+    line-height: 20.48px;
+  }
+
+  .gift-banner__button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--gift-transition);
+  }
+
+  .gift-banner__button:hover:before, 
+  .gift-banner__button:focus-visible:before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .gift-banner__button .gift-guide-arrow {
+    transition: transform var(--gift-transition);
+  }
+
+  .gift-banner__button:hover .gift-guide-arrow,
+  .gift-banner__button:focus-visible .gift-guide-arrow {
+    transform: translateX(6px);
+  }
+
+  .gift-banner__button--accent {
+    grid-column: 3;
+    justify-self: end;
+    min-width: 207px;
+    min-height: 44px;
+    padding-inline: 20px;
+    color: var(--gift-color-text);
+    background: var(--gift-color-accent);
+  }
+
+  .gift-banner__button--accent::before {
+    background-color: var(--gift-color-text);
+  }
+
+  .gift-banner__button--accent:hover,
+  .gift-banner__button--accent:focus-visible {
+    color: var(--gift-color-text-inverse);
+  }
+
+  .gift-banner__button--primary {
+    gap: 29px;
+    min-width: 220px;
+    min-height: 50px;
+    margin-block-start: 50px;
+    padding-inline: 1.9vw;
+    color: var(--gift-color-text-inverse);
+    background: var(--gift-color-text);
+  }
+
+  .gift-banner__button--primary .gift-guide-arrow {
+    width: 2.4vw;
+    height: auto;
+  }
+
+  .gift-banner__button--primary::before {
+    background-color: var(--gift-color-accent);
+  }
+
+  .gift-banner__button--primary:hover,
+  .gift-banner__button--primary:focus-visible {
+    color: var(--gift-color-text);
+  }
+
+  /* hero  */
+  .gift-banner__hero {
+    display: grid;
+    grid-template-areas: 'stack';
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .gift-banner__media {
+    display: block;
+    grid-area: stack;
+    min-width: 0;
+  }
+
+  img.gift-banner__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .gift-banner__content {
+    grid-area: stack;
+    align-self: end;
+    max-width: 37.6vw;
+    padding: 22px 0 2.7vw 6.6vw;
+  }
+
+  .gift-banner__heading {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(32px, 4.7vw, 70px);
+    font-weight: var(--gift-weight-medium);
+    line-height: 100%;
+    letter-spacing: 0;
+    color: var(--gift-color-text);
+  }
+
+  .gift-banner__text {
+    margin: 50px 0 0;
+    font-size: var(--gift-text-xl);
+    line-height: 140%;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+  }
+
+  .gift-banner__text--mobile {
+    display: none;
+  }
+
+  /* promo strip */
+  .gift-banner__strip {
+    margin: 0;
+    text-align: center;
+    text-transform: uppercase;
+    background: var(--gift-color-surface);
+    font-size: var(--gift-text-base);
+    padding: 10px;
+    line-height: 13.42px;
+    letter-spacing: 0;
+  }
+
+  .gift-baner__strip-text-mobile {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .gift-banner__bar {
+      gap: 0;
+      min-height: 65px;
+      padding-inline: 16px;
+    }
+
+    .gift-banner__bar:has(.gift-banner__menu[open]) {
+      z-index: 3;
+      box-shadow: 0 2px 4px var(--gift-shadow-bar);
+    }
+
+    .gift-banner__nav {
+      display: none;
+    }
+
+    .gift-banner__logo {
+      grid-column: 2;
+    }
+
+    .gift-banner__menu {
+      display: block;
+    }
+
+    .gift-banner__menu-toggle {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      list-style: none;
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+
+    .gift-banner__menu-toggle::-webkit-details-marker {
+      display: none;
+    } 
+
+    .gift-banner__menu-icon, 
+    .gift-banner__menu-icon::before, 
+    .gift-banner__menu-icon::after {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background-color: currentColor;
+      transition: transform var(--gift-transition), background-color var(--gift-transition);
+      border-radius: 10px;
+    }
+
+    .gift-banner__menu-icon {
+      position: relative;
+    }
+
+    .gift-banner__menu-icon::before, 
+    .gift-banner__menu-icon::after {
+      content: '';
+      position: absolute;
+    }
+
+    .gift-banner__menu-icon:before {
+      transform: translateY(-6px);
+    }
+
+    .gift-banner__menu-icon:after {
+      transform: translateY(6px);
+    }  
+    
+    .gift-banner__menu[open] .gift-banner__menu-icon {
+      background-color: transparent;
+    }
+
+    .gift-banner__menu[open] .gift-banner__menu-icon::before {
+      transform: rotate(45deg);
+    }
+
+    .gift-banner__menu[open] .gift-banner__menu-icon::after {
+      transform: rotate(-45deg);
+    }
+
+    .gift-banner__menu-panel {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 25px;
+      text-align: center;
+      background-color: var(--gift-color-surface-1);
+      box-shadow: inset var(--gift-shadow-bar);
+    }
+
+    .gift-banner__bar {
+      background: var(--gift-color-surface-2);
+    }
+
+    .gift-banner__button {
+      justify-content: center;
+    }
+
+    .gift-banner__hero {
+      grid-template-areas:         
+        'heading'        
+        'text'        
+        'media';
+      text-align: center;
+    }
+
+    .gift-banner__content {
+      display: contents;
+    }
+
+    .gift-banner__heading {
+      grid-area: heading;
+      padding: 49px 16px 0;
+      font-size: var(--gift-text-large);
+    }
+
+    .gift-banner__text {
+      margin: 50px 0 0;
+      line-height: 140%;
+      letter-spacing: 0;
+      overflow-wrap: break-word;
+      grid-area: text;
+      max-width: 80vw;
+      margin: 24px auto 0;
+      font-size: var(--gift-text-base);
+      line-height: 130%;
+    }
+
+    .gift-banner__text--desktop {
+      display: none;
+    }
+
+    .gift-banner__text--mobile {
+      display: block;
+    }
+
+    .gift-banner__media {
+      grid-area: media;
+      margin-block-start: 20px;
+    }
+
+    .gift-banner__button--primary {
+      grid-area: media;
+      place-self: end center;
+      gap: 26px;
+      min-width: 193px;
+      min-height: 45px;
+      margin: 0 0 40px;
+      padding-inline: 20px;
+    }
+
+    .gift-banner__button--primary .gift-guide-arrow {
+      width: 24px;
+    }
+
+    .gift-banner__strip {
+      font-size: var(--gift-text-s);
+      line-height: 13.42px;
+    }
+
+    .gift-baner__strip-text-desktop {
+      display: none;
+    }
+
+    .gift-baner__strip-text-mobile {
+      display: inline;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+  {
+    "name": "t:gift_guide.banner.name",
+    "tag": "section",
+    "class": "gift-guide-banner-section",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:gift_guide.banner.brand_bar"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_image",
+        "label": "t:gift_guide.banner.logo_image"
+      },
+      {
+        "type": "text",
+        "id": "tagline",
+        "label": "t:gift_guide.banner.tagline",
+        "default": "Find the ideal gift for your loved ones."
+      },
+      {
+        "type": "text",
+        "id": "bar_button_label",
+        "label": "t:gift_guide.banner.button_label",
+        "default": "choose gift"
+      },
+      {
+        "type": "url",
+        "id": "bar_button_link",
+        "label": "t:gift_guide.banner.button_link"
+      },
+      {
+        "type": "header",
+        "content": "t:gift_guide.banner.hero"
+      },
+      {
+        "type": "image_picker",
+        "id": "image",
+        "label": "t:gift_guide.banner.image"
+      },
+      {
+        "type": "image_picker",
+        "id": "mobile_image",
+        "label": "t:gift_guide.banner.mobile_image"
+      },
+      {
+        "type": "text",
+        "id": "heading",
+        "label": "t:gift_guide.banner.heading",
+        "default": "The Gift Guide"
+      },
+      {
+        "type": "textarea",
+        "id": "text",
+        "label": "t:gift_guide.banner.text",
+        "default": "Discover Joy: Your Ultimate Holiday Gift Destination. Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season."
+      },
+      {
+        "type": "textarea",
+        "id": "mobile_text",
+        "label": "t:gift_guide.banner.mobile_text",
+        "default": "Discover Joy: Your Ultimate Holiday Gift Destination."
+      },
+      {
+        "type": "text",
+        "id": "button_label",
+        "label": "t:gift_guide.banner.button_label",
+        "default": "Shop Now"
+      },
+      {
+        "type": "url",
+        "id": "button_link",
+        "label": "t:gift_guide.banner.button_link"
+      },
+      {
+        "type": "header",
+        "content": "t:gift_guide.banner.strip"
+      },
+      {
+        "type": "text",
+        "id": "strip_text",
+        "label": "t:gift_guide.banner.strip_text",
+        "default": "SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL"
+      },
+      {
+        "type": "text",
+        "id": "mobile_strip_text",
+        "label": "t:gift_guide.banner.mobile_strip_text",
+        "info": "t:gift_guide.banner.mobile_strip_text",
+        "default": "SUSTAINABLE, ETHICALLY MADE ACTIVEWEAR"
+      }
+    ],
+    "presets": [
+      {
+        "name": "t:gift_guide.banner.name"
+      }
+    ]
+  }
+{% endschema %}

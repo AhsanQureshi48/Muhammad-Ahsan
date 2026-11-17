@@ -1,0 +1,571 @@
+{% comment %}
+  Hotspot button + quick-buy popup for one product.
+  Colour renders as split buttons and comes first; every other option renders as a dropdown.
+  Usage: {% render 'gift-guide-popup', product: product, block: block, upsell_variant_id: upsell_variant_id %}
+{% endcomment %}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign title_id = 'GiftPopupTitle-' | append: block.id
+-%}
+
+<gift-guide-popup class="gift-popup" data-upsell-variant-id="{{ upsell_variant_id }}">
+  <button
+    type="button"
+    class="gift-popup__hotspot"
+    style="
+      --hotspot-x: {{ block.settings.hotspot_x }}%;
+      --hotspot-y: {{ block.settings.hotspot_y }}%;
+      --hotspot-x-mobile: {{ block.settings.hotspot_x_mobile }}%;
+      --hotspot-y-mobile: {{ block.settings.hotspot_y_mobile }}%;
+    "
+    aria-haspopup="dialog"
+    aria-label="{{ 'gift_guide.view_product' | t: title: product.title | escape }}"
+    data-popup-open
+  >
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" focusable="false">
+      <path d="M5 0v10M0 5h10" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+  </button>
+
+  <dialog class="gift-popup__dialog" aria-labelledby="{{ title_id }}" data-popup-dialog>
+    <form class="gift-popup__form" method="post" action="{{ routes.cart_add_url }}" novalidate data-popup-form>
+      <input type="hidden" name="id" value="{{ current_variant.id }}" data-popup-variant-id>
+
+      <button type="button" class="gift-popup__close" aria-label="{{ 'actions.close' | t }}" data-popup-close>
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true" focusable="false">
+          <path d="M4.24219 4.24279L12.7275 12.7281M4.24219 12.7278L12.7275 4.24249" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </button>
+
+      <div class="gift-popup__summary">
+        {%- comment -%} Lazy images inside a closed dialog are only downloaded when the popup opens {%- endcomment -%}
+        {%- if product.featured_image -%}
+          {{
+            product.featured_image
+            | image_url: width: 300
+            | image_tag:
+              class: 'gift-popup__image',
+              widths: '150, 300',
+              sizes: '120px',
+              alt: '',
+              loading: 'lazy',
+              decoding: 'async'
+          }}
+        {%- endif -%}
+
+        <div class="gift-popup__details">
+          <h2 class="gift-popup__title" id="{{ title_id }}">{{ product.title | escape }}</h2>
+          <p class="gift-popup__price" data-popup-price>{{ current_variant.price | money }}</p>
+          {%- if product.description != blank -%}
+            <p class="gift-popup__description">{{ product.description | strip_html | truncatewords: 15 }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- unless product.has_only_default_variant -%}
+        {%- comment -%} Colour options first (as in the design) {%- endcomment -%}
+        {%- for option in product.options_with_values -%}
+          {%- assign option_name = option.name | downcase -%}
+          {%- if option_name == 'color' or option_name == 'colour' -%}
+            <fieldset class="gift-popup__option">
+              <legend class="gift-popup__label">{{ option.name | escape }}</legend>
+              <div
+                class="gift-popup__swatches"
+                style="--swatch-count: {{ option.values.size }};"
+                data-popup-swatches
+              >
+                {%- for value in option.values -%}
+                  {%- assign swatch_color = value.swatch.color | default: value | downcase -%}
+                  <label class="gift-popup__swatch" style="--swatch-color: {{ swatch_color }};">
+                    <input
+                      class="gift-popup__swatch-input"
+                      type="radio"
+                      name="{{ option.name | escape }}"
+                      value="{{ value | escape }}"
+                      data-option-index="{{ forloop.parentloop.index0 }}"
+                    >
+                    {{ value | escape }}
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- comment -%} Every other option as a dropdown {%- endcomment -%}
+        {%- for option in product.options_with_values -%}
+          {%- assign option_name = option.name | downcase -%}
+          {%- unless option_name == 'color' or option_name == 'colour' -%}
+            <fieldset class="gift-popup__option">
+              <legend class="gift-popup__label">{{ option.name | escape }}</legend>
+              <details class="gift-popup__dropdown" data-popup-dropdown>
+                <summary class="gift-popup__dropdown-toggle">
+                  <span class="gift-popup__dropdown-value" data-popup-dropdown-value>
+                    {{- 'gift_guide.choose_option' | t: option: option_name -}}
+                  </span>
+                  <span class="gift-popup__dropdown-icon">
+                    <svg width="15" height="9" viewBox="0 0 15 9" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M1.06067 1.06067L7.06067 7.06067L13.0607 1.06067" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+                    </svg>
+                  </span>
+                </summary>
+                <div class="gift-popup__dropdown-list">
+                  {%- for value in option.values -%}
+                    <label class="gift-popup__dropdown-option">
+                      <input
+                        class="gift-popup__dropdown-input"
+                        type="radio"
+                        name="{{ option.name | escape }}"
+                        value="{{ value | escape }}"
+                        data-option-index="{{ forloop.parentloop.index0 }}"
+                      >
+                      {{ value | escape }}
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </details>
+            </fieldset>
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endunless -%}
+
+      <button type="submit" class="gift-popup__submit" data-popup-submit>
+        {{- 'gift_guide.add_to_cart' | t -}}
+        {%- render 'gift-guide-arrow' -%}
+      </button>
+
+      <p class="gift-popup__status" role="status" data-popup-status data-message="{{ 'gift_guide.select_options' | t | escape }}"></p>
+
+      {%- comment -%} Variant data for the popup script: ID, option values and formatted price {%- endcomment -%}
+      <script type="application/json" data-popup-variants>
+        [
+          {%- for variant in product.variants -%}
+            { "id": {{ variant.id }}, "options": {{ variant.options | json }}, "price": {{ variant.price | money | json }} }
+            {%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      </script>
+    </form>
+  </dialog>
+</gift-guide-popup>
+
+{% stylesheet %}
+  /* Hotspot */
+  .gift-popup__hotspot {
+    position: absolute;
+    inset-block-start: var(--hotspot-y);
+    inset-inline-start: var(--hotspot-x);
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--gift-color-text);
+
+    /* The circle is drawn with CSS so its edge is never clipped (Figma: #F8F8F8 at 90%) */
+    background-color: rgb(248 248 248 / 0.9);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: transform var(--gift-transition);
+  }
+
+  .gift-popup__hotspot:hover,
+  .gift-popup__hotspot:focus-visible {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  /* Dialog */
+  .gift-popup__dialog {
+    width: min(311px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 0;
+    color: var(--gift-color-text);
+    background-color: var(--gift-color-background);
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+
+    /* Lets the size list float over the popup instead of making the popup scroll */
+    overflow: visible;
+  }
+
+  .gift-popup__dialog::backdrop {
+    background-color: var(--gift-color-overlay);
+  }
+
+  .gift-popup__dialog[open] {
+    animation: gift-popup-in var(--gift-transition);
+  }
+
+  .gift-popup__form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 36px 16px 25px;
+    font-family: var(--gift-font-family-body);
+  }
+
+  .gift-popup__close {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  /* Product summary */
+  .gift-popup__summary {
+    display: flex;
+    gap: 8px;
+  }
+
+  .gift-popup__image {
+    flex-shrink: 0;
+    width: 120px;
+    height: 140px;
+    object-fit: cover;
+  }
+
+  .gift-popup__details {
+    min-width: 0;
+    padding-block-start: 12px;
+  }
+
+  .gift-popup__title {
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--gift-text-base);
+    font-weight: var(--gift-weight-light);
+    line-height: 1.2;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+  }
+
+  .gift-popup__price {
+    margin: 20px 0 0;
+    font-family: var(--gift-font-family-heading);
+    font-size: var(--gift-text-base);
+    line-height: 1.2;
+  }
+
+  .gift-popup__description {
+    margin: 12px 0 0;
+    font-size: var(--gift-text-s);
+    font-weight: var(--gift-weight-light);
+    line-height: 1;
+    letter-spacing: -0.1px;
+  }
+
+  /* Options */
+  .gift-popup__option {
+    margin: 10px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .gift-popup__label {
+    display: block;
+    margin: 0;
+    padding: 0 0 6px;
+    font-size: var(--gift-text-s);
+    line-height: 1.3;
+    color: var( --gift-color-grey);
+  }
+
+  /* Colour: split buttons with a colour stripe on the left */
+  .gift-popup__swatches {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(var(--swatch-count), minmax(0, 1fr));
+    border: var(--gift-border);
+  }
+
+  /*
+    Highlight behind the chosen colour. The script sets --active-index.
+    The first pick shows it in place; later picks slide it (--animated modifier).
+  */
+  .gift-popup__swatches::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    width: calc(100% / var(--swatch-count));
+    background-color: var(--gift-color-text);
+    opacity: 0;
+    transform: translateX(calc(var(--active-index, 0) * 100%));
+  }
+
+  .gift-popup__swatches--animated::after {
+    transition: transform var(--gift-transition);
+  }
+
+  .gift-popup__swatches:dir(rtl)::after {
+    transform: translateX(calc(var(--active-index, 0) * -100%));
+  }
+
+  .gift-popup__swatches:has(:checked)::after {
+    opacity: 1;
+  }
+
+  .gift-popup__swatch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: 16px 8px;
+    font-size: var(--gift-text-2xl);
+    letter-spacing: -0.4px;
+    cursor: pointer;
+  }
+
+  /* Text colour fades together with the sliding highlight (not on the first pick) */
+  .gift-popup__swatches--animated .gift-popup__swatch {
+    transition: color var(--gift-transition);
+  }
+
+  /* Colour stripe (Figma: 5.81px wide, 0.5px black edges); the box border covers top and bottom */
+  .gift-popup__swatch::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 6px;
+    background-color: var(--swatch-color);
+    border-inline: var(--gift-border);
+  }
+
+  .gift-popup__swatch:has(:checked) {
+    color: var(--gift-color-text-inverse);
+  }
+
+  .gift-popup__swatch:has(:focus-visible) {
+    outline: 2px solid var(--gift-color-text);
+    outline-offset: 2px;
+  }
+
+  .gift-popup__swatch-input,
+  .gift-popup__dropdown-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Size: custom dropdown built on <details> */
+  .gift-popup__dropdown {
+    position: relative;
+  }
+
+  /* padding and hover colour reset the theme's global summary styles */
+  .gift-popup__dropdown-toggle {
+    display: flex;
+    align-items: stretch;
+    min-height: 40px;
+    padding: 0;
+    font-size: var(--gift-text-base);
+    letter-spacing: -0.3px;
+    color: var(--gift-color-text);
+    list-style: none;
+    border: var(--gift-border);
+    cursor: pointer;
+  }
+
+  .gift-popup__dropdown-toggle:hover {
+    color: var(--gift-color-text);
+  }
+
+  .gift-popup__dropdown-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .gift-popup__dropdown-toggle:focus-visible {
+    outline: 2px solid var(--gift-color-text);
+    outline-offset: 2px;
+  }
+
+  .gift-popup__dropdown-value {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding-inline: 14px;
+  }
+
+  /* A chosen value sits in the centre, the placeholder on the left */
+  .gift-popup__dropdown--selected .gift-popup__dropdown-value {
+    justify-content: center;
+  }
+
+  .gift-popup__dropdown-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    border-inline-start: var(--gift-border);
+  }
+
+  .gift-popup__dropdown-icon svg {
+    transition: transform var(--gift-transition);
+  }
+
+  .gift-popup__dropdown[open] .gift-popup__dropdown-icon svg {
+    transform: rotate(180deg);
+  }
+
+  .gift-popup__dropdown-list {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    z-index: 1;
+    /* Ends level with the bottom of ADD TO CART, keeping the popup padding visible below */
+    max-height: 96px;
+    overflow-y: auto;
+    background-color: var(--gift-color-background);
+    border: var(--gift-border);
+    border-block-start: 0;
+
+    /* Still scrolls, but without a visible scrollbar (as in the design) */
+    scrollbar-width: none;
+  }
+
+  .gift-popup__dropdown-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gift-popup__dropdown-option {
+    position: relative;
+    display: block;
+    padding-block: 8px;
+    font-size: var(--gift-text-base);
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .gift-popup__dropdown-option:hover,
+  .gift-popup__dropdown-option:has(:focus-visible) {
+    background-color: var(--gift-color-surface);
+  }
+
+  .gift-popup__dropdown-option:has(:checked) {
+    font-weight: var(--gift-weight-medium);
+  }
+
+  /* Add to cart */
+  .gift-popup__submit {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    width: 100%;
+    min-height: 45px;
+    margin-block-start: 51px;
+    font: inherit;
+    font-size: var(--gift-text-base);
+    text-transform: uppercase;
+    color: var(--gift-color-text-inverse);
+    background-color: var(--gift-color-text);
+    border: 1px solid var(--gift-color-text);
+    border-radius: 0;
+    cursor: pointer;
+    transition: color var(--gift-transition), background-color var(--gift-transition);
+  }
+
+  .gift-popup__submit .gift-guide-arrow {
+    transition: transform var(--gift-transition);
+  }
+
+  .gift-popup__submit:hover,
+  .gift-popup__submit:focus-visible {
+    color: var(--gift-color-text);
+    background-color: var(--gift-color-background);
+  }
+
+  .gift-popup__submit:hover .gift-guide-arrow,
+  .gift-popup__submit:focus-visible .gift-guide-arrow {
+    transform: translateX(6px);
+  }
+
+  .gift-popup__status {
+    margin: 8px 0 0;
+    font-size: var(--gift-text-s);
+    text-align: center;
+  }
+
+  .gift-popup__status:empty {
+    display: none;
+  }
+
+  /* Loading: the label hides and a spinner turns while the cart updates */
+  .gift-popup__submit[aria-busy='true'] {
+    color: transparent;
+    background-color: var(--gift-color-text);
+    pointer-events: none;
+  }
+
+  .gift-popup__submit[aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    border: 2px solid var(--gift-color-text-inverse);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: gift-popup-spin 0.8s linear infinite;
+  }
+
+  @keyframes gift-popup-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes gift-popup-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Mobile uses its own hotspot position from the block settings */
+  @media screen and (max-width: 749px) {
+    .gift-popup__hotspot {
+      inset-block-start: var(--hotspot-y-mobile);
+      inset-inline-start: var(--hotspot-x-mobile);
+      width: 15.71px;
+      height: 15.71px;
+    }
+
+    .gift-popup__hotspot svg {
+      width: 6.04px;
+      height: 6.04px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift-popup__dialog[open] {
+      animation: none;
+    }
+
+    .gift-popup__hotspot,
+    .gift-popup__swatches--animated .gift-popup__swatch,
+    .gift-popup__swatches--animated::after,
+    .gift-popup__dropdown-icon svg,
+    .gift-popup__submit,
+    .gift-popup__submit .gift-guide-arrow {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

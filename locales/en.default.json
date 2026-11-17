@@ -400,5 +400,11 @@
       "default_title": "Default Title",
       "sticky_add_to_cart": "Quick add to cart bar"
     }
+  },
+  "gift_guide": {
+    "view_product": "View {{ title }}",
+    "choose_option": "Choose your {{ option }}",
+    "add_to_cart": "Add to cart",
+    "select_options": "Please select all options"
   }
 }

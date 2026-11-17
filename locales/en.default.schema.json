@@ -1241,5 +1241,38 @@
     "when_will_order_arrive": "When will I get my order?",
     "where_are_products_made": "Where are your products manufactured?",
     "disclosures": "Disclosures"
+  },
+  "gift_guide": {
+    "banner": {
+      "name": "Gift guide banner",
+      "brand_bar": "Brand bar",
+      "logo_image": "Logo Image",
+      "tagline": "Tagline",
+      "button_label": "Button label",
+      "button_link": "Button link",
+      "hero": "Hero",
+      "image": "Desktop image",
+      "mobile_image": "Mobile image",
+      "heading": "Heading",
+      "text": "Text",
+      "mobile_text": "Mobile text",
+      "mobile_fallback_info": "Leave empty to use the desktop text",
+      "strip": "Promo Strip",
+      "strip_text": "Strip text",
+      "mobile_strip_text": "Mobile strip text"
+    },
+    "grid": {
+      "name": "Gift guide grid",
+      "heading": "Heading",
+      "upsell_product": "Upsell product",
+      "upsell_product_info": "Added Automatically with Black + Medium variants, e.g. soft winter Jacket. Leave empty to turn it off",
+      "product": "Product",
+      "image": "Image",
+      "image_info": "Defaults to the product image",
+      "desktop_hotspot": "Desktop Hotspot",
+      "mobile_hotspot": "Mobile Hotspot",
+      "hotspot_x": "Horizontal position",
+      "hotspot_y": "Vertical position"
+    }
   }
 }
