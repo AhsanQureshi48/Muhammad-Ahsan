@@ -162,8 +162,6 @@
     height: 22px;
     padding: 0;
     color: var(--gift-color-text);
-
-    /* The circle is drawn with CSS so its edge is never clipped (Figma: #F8F8F8 at 90%) */
     background-color: rgb(248 248 248 / 0.9);
     border: 0;
     border-radius: 50%;
@@ -187,8 +185,6 @@
     border: 0;
     border-radius: 0;
     box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
-
-    /* Lets the size list float over the popup instead of making the popup scroll */
     overflow: visible;
   }
 
@@ -282,7 +278,6 @@
     color: var( --gift-color-grey);
   }
 
-  /* Colour: split buttons with a colour stripe on the left */
   .gift-popup__swatches {
     position: relative;
     isolation: isolate;
@@ -291,10 +286,6 @@
     border: var(--gift-border);
   }
 
-  /*
-    Highlight behind the chosen colour. The script sets --active-index.
-    The first pick shows it in place; later picks slide it (--animated modifier).
-  */
   .gift-popup__swatches::after {
     content: '';
     position: absolute;
@@ -330,12 +321,10 @@
     cursor: pointer;
   }
 
-  /* Text colour fades together with the sliding highlight (not on the first pick) */
   .gift-popup__swatches--animated .gift-popup__swatch {
     transition: color var(--gift-transition);
   }
 
-  /* Colour stripe (Figma: 5.81px wide, 0.5px black edges); the box border covers top and bottom */
   .gift-popup__swatch::before {
     content: '';
     position: absolute;
@@ -362,12 +351,10 @@
     pointer-events: none;
   }
 
-  /* Size: custom dropdown built on <details> */
   .gift-popup__dropdown {
     position: relative;
   }
 
-  /* padding and hover colour reset the theme's global summary styles */
   .gift-popup__dropdown-toggle {
     display: flex;
     align-items: stretch;
@@ -401,7 +388,6 @@
     padding-inline: 14px;
   }
 
-  /* A chosen value sits in the centre, the placeholder on the left */
   .gift-popup__dropdown--selected .gift-popup__dropdown-value {
     justify-content: center;
   }
@@ -426,14 +412,11 @@
     inset-block-start: 100%;
     inset-inline: 0;
     z-index: 1;
-    /* Ends level with the bottom of ADD TO CART, keeping the popup padding visible below */
     max-height: 96px;
     overflow-y: auto;
     background-color: var(--gift-color-background);
     border: var(--gift-border);
     border-block-start: 0;
-
-    /* Still scrolls, but without a visible scrollbar (as in the design) */
     scrollbar-width: none;
   }
 
@@ -506,7 +489,6 @@
     display: none;
   }
 
-  /* Loading: the label hides and a spinner turns while the cart updates */
   .gift-popup__submit[aria-busy='true'] {
     color: transparent;
     background-color: var(--gift-color-text);
@@ -539,7 +521,6 @@
     }
   }
 
-  /* Mobile uses its own hotspot position from the block settings */
   @media screen and (max-width: 749px) {
     .gift-popup__hotspot {
       inset-block-start: var(--hotspot-y-mobile);
